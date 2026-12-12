@@ -102,7 +102,7 @@ export const App = {
       UI.formatCurrency(despesa);
     document.getElementById("kpi-clients").innerText = totalClientes;
 
-    let growthHtml = "";
+    let growthHtml;
     if (crescimento !== null) {
       const varPerc = crescimento;
       if (varPerc > 0) {
@@ -118,7 +118,7 @@ export const App = {
       growthHtml = `<li><span class="badge badge-neutral">Info</span> Nenhuma receita registrada recentemente.</li>`;
     }
 
-    let billsHtml = "";
+    let billsHtml;
     if (contasAtrasadas > 0) {
       billsHtml = `<li><span class="badge badge-danger">Crítico</span> Você tem ${contasAtrasadas} despesa(s) atrasada(s).</li>`;
     } else if (contasPendentes > 0) {
@@ -127,7 +127,7 @@ export const App = {
       billsHtml = `<li><span class="badge badge-success">✓</span> Suas contas estão em dia para os próximos 7 dias.</li>`;
     }
 
-    let crmHtml = "";
+    let crmHtml;
     if (clientesNegociacao > 0)
       crmHtml = `<li><span class="badge badge-primary">Oportunidade</span> Você tem ${clientesNegociacao} cliente(s) em negociação pendente.</li>`;
     else

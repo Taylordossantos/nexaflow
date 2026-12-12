@@ -47,7 +47,7 @@ export const UI = {
     const toast = document.createElement("div");
     toast.className = `toast ${type}`;
 
-    let icon =
+    const icon =
       type === "success"
         ? '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>'
         : type === "error"
@@ -84,7 +84,7 @@ export const UI = {
     ctaAction,
   ) {
     const tbody = document.getElementById(tbodyId);
-    let btnHtml = ctaAction
+    const btnHtml = ctaAction
       ? `<button class="btn btn-outline" data-action="${ctaAction}">${ctaText}</button>`
       : "";
     tbody.innerHTML = `
