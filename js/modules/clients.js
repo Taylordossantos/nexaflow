@@ -23,7 +23,7 @@ export const Clients = {
           "Nenhum cliente",
           "A busca não retornou resultados.",
           "+ Novo Cliente",
-          "Clients.openCreate()",
+          "client-create",
         );
         return;
       }
@@ -40,8 +40,8 @@ export const Clients = {
                       <td style="font-weight:600">${UI.formatCurrency(receitaGerada)}</td>
                       <td><span class="badge ${bClass}">${escapeHtml(item.status)}</span></td>
                       <td class="actions-cell">
-                          <button class="icon-btn" title="Editar" onclick="Clients.openEdit(${item.id})"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
-                          <button class="icon-btn" style="color:var(--danger)" title="Excluir" onclick="Clients.delete(${item.id})"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+                          <button class="icon-btn" title="Editar" data-action="client-edit" data-id="${item.id}"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+                          <button class="icon-btn" style="color:var(--danger)" title="Excluir" data-action="client-delete" data-id="${item.id}"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
                       </td>
                   </tr>`;
       });
