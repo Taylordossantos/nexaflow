@@ -1,5 +1,6 @@
 import { Storage, KEYS } from "./core/storage.js";
 import { buildNotifications, computeInsights } from "./domain/finance.js";
+import { escapeHtml } from "./domain/format.js";
 import { UI } from "./core/ui.js";
 import { Finance } from "./modules/finance.js";
 import { Clients } from "./modules/clients.js";
@@ -72,7 +73,7 @@ export const App = {
           html += `
                           <div class="dropdown-item" style="flex-direction: column; align-items: flex-start; gap:0.2rem; cursor:default;">
                               <span style="font-weight: 600; color: ${color};">${n.title}</span>
-                              <span style="font-size: 0.75rem;">${n.desc} - ${UI.formatCurrency(n.valor)}</span>
+                              <span style="font-size: 0.75rem;">${escapeHtml(n.desc)} - ${UI.formatCurrency(n.valor)}</span>
                           </div>
                       `;
         });
