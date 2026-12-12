@@ -1,0 +1,66 @@
+/* Gráfico CSS Puro (Relatórios) */
+.chart-wrapper {
+  display: flex;
+  align-items: flex-end;
+  height: 250px;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  margin-top: 1rem;
+}
+.chart-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  flex: 1;
+  position: relative;
+}
+.chart-bar-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+.chart-bar {
+  width: 40%;
+  max-width: 40px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease;
+  position: relative;
+}
+.chart-bar.receita {
+  background: var(--secondary);
+}
+.chart-bar.despesa {
+  background: var(--danger);
+}
+.chart-label {
+  position: absolute;
+  bottom: -25px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.chart-legend {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.chart-legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
