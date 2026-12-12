@@ -16,7 +16,8 @@ export function createStorage(backend) {
   return {
     seedDataIfEmpty() {
       if (!backend.getItem(KEYS.clients)) this.save(KEYS.clients, SEED_CLIENTS);
-      if (!backend.getItem(KEYS.finances)) this.save(KEYS.finances, SEED_FINANCES);
+      if (!backend.getItem(KEYS.finances))
+        this.save(KEYS.finances, SEED_FINANCES);
     },
     reset() {
       backend.removeItem(KEYS.clients);
@@ -42,7 +43,9 @@ export function createStorage(backend) {
     },
     update(key, id, changes) {
       const data = this.get(key).map((item) =>
-        String(item.id) === String(id) ? { ...item, ...changes, id: item.id } : item,
+        String(item.id) === String(id)
+          ? { ...item, ...changes, id: item.id }
+          : item,
       );
       this.save(key, data);
     },

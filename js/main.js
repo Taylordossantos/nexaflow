@@ -46,7 +46,9 @@ function bindForms() {
   on("cli-search", "input", () => Clients.renderTable());
   on("cli-filter-status", "change", () => Clients.renderTable());
   on("rep-filter-period", "change", () => Reports.render());
-  on("settings-currency", "change", (e) => Settings.changeCurrency(e.target.value));
+  on("settings-currency", "change", (e) =>
+    Settings.changeCurrency(e.target.value),
+  );
   on("form-transacao", "submit", (e) => Finance.handleSave(e));
   on("form-cliente", "submit", (e) => Clients.handleSave(e));
 }

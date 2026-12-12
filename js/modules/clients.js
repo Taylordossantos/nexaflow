@@ -55,7 +55,9 @@ export const Clients = {
     UI.openModal("modal-cliente");
   },
   openEdit: function (id) {
-    const item = Storage.get(KEYS.clients).find((i) => String(i.id) === String(id));
+    const item = Storage.get(KEYS.clients).find(
+      (i) => String(i.id) === String(id),
+    );
     if (!item) return;
     document.getElementById("cli-id").value = item.id;
     document.getElementById("cli-nome").value = item.nome;
@@ -63,8 +65,7 @@ export const Clients = {
     document.getElementById("cli-tel").value = item.tel;
     document.getElementById("cli-status").value = item.status;
 
-    document.getElementById("cli-modal-title").innerText =
-      "Editar Cliente";
+    document.getElementById("cli-modal-title").innerText = "Editar Cliente";
     document.getElementById("btn-save-cli").innerText = "Atualizar";
     UI.openModal("modal-cliente");
   },

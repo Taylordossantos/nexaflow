@@ -81,13 +81,14 @@ export const Finance = {
     document.getElementById("form-transacao").reset();
     document.getElementById("trans-id").value = "";
     this.populateClientsSelect();
-    document.getElementById("trans-modal-title").innerText =
-      "Nova Transação";
+    document.getElementById("trans-modal-title").innerText = "Nova Transação";
     document.getElementById("btn-save-trans").innerText = "Salvar";
     UI.openModal("modal-transacao");
   },
   openEdit: function (id) {
-    const item = Storage.get(KEYS.finances).find((i) => String(i.id) === String(id));
+    const item = Storage.get(KEYS.finances).find(
+      (i) => String(i.id) === String(id),
+    );
     if (!item) return;
     document.getElementById("trans-id").value = item.id;
     document.getElementById("trans-desc").value = item.desc;
@@ -97,8 +98,7 @@ export const Finance = {
     document.getElementById("trans-data").value = item.data;
     document.getElementById("trans-status").value = item.status;
 
-    document.getElementById("trans-modal-title").innerText =
-      "Editar Transação";
+    document.getElementById("trans-modal-title").innerText = "Editar Transação";
     document.getElementById("btn-save-trans").innerText = "Atualizar";
     UI.openModal("modal-transacao");
   },

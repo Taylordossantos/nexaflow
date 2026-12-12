@@ -105,8 +105,7 @@ export const UI = {
     const isDark = document.body.classList.toggle("dark-mode");
     Storage.setPref(KEYS.theme, isDark ? "dark" : "light");
     const themeText = document.getElementById("theme-text");
-    if (themeText)
-      themeText.innerText = isDark ? "Modo Claro" : "Modo Escuro";
+    if (themeText) themeText.innerText = isDark ? "Modo Claro" : "Modo Escuro";
   },
   initTheme: function () {
     if (Storage.getPref(KEYS.theme) === "dark") {

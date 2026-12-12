@@ -17,13 +17,14 @@ export function formatDateBR(isoDate) {
 }
 
 export function sortByDateDesc(transactions) {
-  return [...transactions].sort(
-    (a, b) => new Date(b.data) - new Date(a.data),
-  );
+  return [...transactions].sort((a, b) => new Date(b.data) - new Date(a.data));
 }
 
 /** Filtra por tipo e status. "Todos" desativa o filtro. */
-export function filterTransactions(transactions, { tipo = "Todos", status = "Todos" } = {}) {
+export function filterTransactions(
+  transactions,
+  { tipo = "Todos", status = "Todos" } = {},
+) {
   return transactions.filter(
     (t) =>
       (tipo === "Todos" || t.tipo === tipo) &&
@@ -34,7 +35,9 @@ export function filterTransactions(transactions, { tipo = "Todos", status = "Tod
 /** Soma das receitas vinculadas a um cliente. */
 export function calcClientRevenue(transactions, clientId) {
   return transactions
-    .filter((t) => String(t.clienteId) === String(clientId) && t.tipo === "Receita")
+    .filter(
+      (t) => String(t.clienteId) === String(clientId) && t.tipo === "Receita",
+    )
     .reduce((acc, t) => acc + parseFloat(t.valor), 0);
 }
 
@@ -123,7 +126,8 @@ export function computeInsights(transactions, clients, today = new Date()) {
     if (t.tipo === "Receita") {
       receita += val;
       if (isSameMonth(date, month, year)) receitaMesAtual += val;
-      else if (isSameMonth(date, prevMonth, prevYear)) receitaMesAnterior += val;
+      else if (isSameMonth(date, prevMonth, prevYear))
+        receitaMesAnterior += val;
     }
 
     if (t.tipo === "Despesa") {

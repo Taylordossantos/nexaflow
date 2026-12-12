@@ -26,13 +26,12 @@ export const Reports = {
       document.getElementById("rep-saldo").className =
         `kpi-value ${saldo >= 0 ? "text-success" : "text-danger"}`;
 
-            if (months.length === 0) {
+      if (months.length === 0) {
         container.innerHTML = `<div class="empty-state" style="border:none; padding:2rem 0;"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg><p class="text-muted">Sem dados financeiros para o período.</p></div>`;
         return;
       }
 
-      const maxVal =
-        Math.max(...months.flatMap((m) => [m.rec, m.desp])) || 1;
+      const maxVal = Math.max(...months.flatMap((m) => [m.rec, m.desp])) || 1;
 
       let chartHTML = `<div class="chart-wrapper">`;
       months.forEach((m) => {

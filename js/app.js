@@ -20,9 +20,7 @@ export const App = {
     document.getElementById("view-dashboard-app").classList.add("hidden");
 
     if (viewId === "dashboard") {
-      document
-        .getElementById("view-dashboard-app")
-        .classList.remove("hidden");
+      document.getElementById("view-dashboard-app").classList.remove("hidden");
       this.switchTab("dashboard");
     } else {
       document.getElementById("view-landing").classList.remove("hidden");
@@ -56,12 +54,8 @@ export const App = {
   updateNotifications: function () {
     const notifications = buildNotifications(Storage.get(KEYS.finances));
 
-    const notifMenu = document.querySelector(
-      "#notif-dropdown .dropdown-menu",
-    );
-    const notifBadge = document.querySelector(
-      "#notif-dropdown .icon-badge",
-    );
+    const notifMenu = document.querySelector("#notif-dropdown .dropdown-menu");
+    const notifBadge = document.querySelector("#notif-dropdown .icon-badge");
 
     if (notifMenu && notifBadge) {
       if (notifications.length > 0) {
