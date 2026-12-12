@@ -8,6 +8,8 @@
 
 Sistema de gestão empresarial que integra **CRM, controle financeiro e relatórios**, feito em **JavaScript puro**, sem framework. O objetivo é simular a experiência de um produto SaaS real, com dados consistentes entre os módulos e uma arquitetura organizada e testável.
 
+**[Ver demo ao vivo →](https://nexaflow-kappa.vercel.app/)**
+
 ![Dashboard do NexaFlow](docs/dashboard.png)
 
 ## Funcionalidades
