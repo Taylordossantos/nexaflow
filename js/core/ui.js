@@ -1,4 +1,7 @@
-/* --- UI STATES E HELPERS --- */
+/* --- UI: estados visuais e helpers de interface --- */
+import { Storage, KEYS } from "./storage.js";
+import { formatCurrency } from "../domain/format.js";
+
 export const UI = {
   toggleDropdown: function (id) {
     const el = document.getElementById(id);
@@ -96,22 +99,17 @@ export const UI = {
           `;
   },
   formatCurrency: function (value) {
-    const currency = localStorage.getItem("nexa_currency") || "BRL";
-    const locale = currency === "BRL" ? "pt-BR" : "en-US";
-    return parseFloat(value).toLocaleString(locale, {
-      style: "currency",
-      currency: currency,
-    });
+    return formatCurrency(value, Storage.getPref(KEYS.currency, "BRL"));
   },
   toggleDarkMode: function () {
     const isDark = document.body.classList.toggle("dark-mode");
-    localStorage.setItem("nexa_theme", isDark ? "dark" : "light");
+    Storage.setPref(KEYS.theme, isDark ? "dark" : "light");
     const themeText = document.getElementById("theme-text");
     if (themeText)
       themeText.innerText = isDark ? "Modo Claro" : "Modo Escuro";
   },
   initTheme: function () {
-    if (localStorage.getItem("nexa_theme") === "dark") {
+    if (Storage.getPref(KEYS.theme) === "dark") {
       document.body.classList.add("dark-mode");
       const themeText = document.getElementById("theme-text");
       if (themeText) themeText.innerText = "Modo Claro";

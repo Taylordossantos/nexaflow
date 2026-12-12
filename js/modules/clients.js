@@ -1,4 +1,6 @@
-import { Storage } from "../core/storage.js";
+import { Storage, KEYS } from "../core/storage.js";
+import { calcClientRevenue } from "../domain/finance.js";
+import { filterClients, clientStatusBadge } from "../domain/clients.js";
 import { UI } from "../core/ui.js";
 import { emitDataChanged } from "../core/events.js";
 
@@ -7,19 +9,11 @@ export const Clients = {
   renderTable: function () {
     UI.showSkeleton("clients-tbody", 6);
     setTimeout(() => {
-      const data = Storage.get("nexa_clients");
-      const finances = Storage.get("nexa_finances");
-      const search = document
-        .getElementById("cli-search")
-        .value.toLowerCase();
-      const fStatus = document.getElementById("cli-filter-status").value;
-
-      const filtered = data.filter(
-        (d) =>
-          (d.nome.toLowerCase().includes(search) ||
-            d.email.toLowerCase().includes(search)) &&
-          (fStatus === "Todos" || d.status === fStatus),
-      );
+      const finances = Storage.get(KEYS.finances);
+      const filtered = filterClients(Storage.get(KEYS.clients), {
+        search: document.getElementById("cli-search").value,
+        status: document.getElementById("cli-filter-status").value,
+      });
 
       if (filtered.length === 0) {
         UI.renderEmptyState(
@@ -33,24 +27,11 @@ export const Clients = {
         return;
       }
 
-      const calcReceita = (clientId) => {
-        return finances
-          .filter((f) => f.clienteId == clientId && f.tipo === "Receita")
-          .reduce((acc, curr) => acc + parseFloat(curr.valor), 0);
-      };
-
       const tbody = document.getElementById("clients-tbody");
       tbody.innerHTML = "";
       filtered.forEach((item) => {
-        const bClass =
-          item.status === "Ativo"
-            ? "badge-success"
-            : item.status === "Inativo"
-              ? "badge-danger"
-              : item.status === "Em Negociação"
-                ? "badge-primary"
-                : "badge-neutral";
-        const receitaGerada = calcReceita(item.id);
+        const bClass = clientStatusBadge(item.status);
+        const receitaGerada = calcClientRevenue(finances, item.id);
 
         tbody.innerHTML += `<tr>
                       <td style="font-weight:600; color:var(--text-main)">${item.nome}</td>
@@ -73,7 +54,7 @@ export const Clients = {
     UI.openModal("modal-cliente");
   },
   openEdit: function (id) {
-    const item = Storage.get("nexa_clients").find((i) => i.id == id);
+    const item = Storage.get(KEYS.clients).find((i) => String(i.id) === String(id));
     if (!item) return;
     document.getElementById("cli-id").value = item.id;
     document.getElementById("cli-nome").value = item.nome;
@@ -91,7 +72,7 @@ export const Clients = {
       "Excluir Cliente",
       "Tem certeza que deseja apagar este cliente? As transações vinculadas perderão o nome do cliente associado.",
       () => {
-        Storage.delete("nexa_clients", id);
+        Storage.delete(KEYS.clients, id);
         UI.showToast("success", "Cliente apagado com sucesso.");
         this.renderTable();
         emitDataChanged();
@@ -108,10 +89,10 @@ export const Clients = {
 
     setTimeout(() => {
       if (obj.id) {
-        Storage.update("nexa_clients", obj.id, obj);
+        Storage.update(KEYS.clients, obj.id, obj);
         UI.showToast("success", "Cliente atualizado!");
       } else {
-        Storage.add("nexa_clients", obj);
+        Storage.add(KEYS.clients, obj);
         UI.showToast("success", "Cliente adicionado!");
       }
 

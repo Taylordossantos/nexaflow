@@ -1,4 +1,5 @@
-import { Storage } from "./core/storage.js";
+import { Storage, KEYS } from "./core/storage.js";
+import { buildNotifications, computeInsights } from "./domain/finance.js";
 import { UI } from "./core/ui.js";
 import { Finance } from "./modules/finance.js";
 import { Clients } from "./modules/clients.js";
@@ -52,23 +53,7 @@ export const App = {
     if (this.currentTab === "reports") Reports.render();
   },
   updateNotifications: function () {
-    const fData = Storage.get("nexa_finances");
-    const today = new Date();
-
-    let notifications = [];
-
-    fData.forEach((f) => {
-      if (
-        f.tipo === "Despesa" &&
-        (f.status === "Pendente" || f.status === "Atrasado")
-      ) {
-        notifications.push({
-          title: `Despesa ${f.status}`,
-          desc: `${f.desc} - ${UI.formatCurrency(f.valor)}`,
-          type: f.status === "Atrasado" ? "danger" : "warning",
-        });
-      }
-    });
+    const notifications = buildNotifications(Storage.get(KEYS.finances));
 
     const notifMenu = document.querySelector(
       "#notif-dropdown .dropdown-menu",
@@ -87,7 +72,7 @@ export const App = {
           html += `
                           <div class="dropdown-item" style="flex-direction: column; align-items: flex-start; gap:0.2rem; cursor:default;">
                               <span style="font-weight: 600; color: ${color};">${n.title}</span>
-                              <span style="font-size: 0.75rem;">${n.desc}</span>
+                              <span style="font-size: 0.75rem;">${n.desc} - ${UI.formatCurrency(n.valor)}</span>
                           </div>
                       `;
         });
@@ -99,75 +84,26 @@ export const App = {
     }
   },
   generateInsights: function () {
-    const fData = Storage.get("nexa_finances");
-    const cData = Storage.get("nexa_clients");
-
-    let receita = 0,
-      despesa = 0;
-    let contasAtrasadas = 0,
-      contasPendentes = 0;
-    let receitaMesAtual = 0,
-      receitaMesAnterior = 0;
-
-    const today = new Date();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
-
-    fData.forEach((f) => {
-      const val = parseFloat(f.valor);
-      const itemDate = new Date(f.data + "T12:00:00Z");
-
-      if (f.tipo === "Receita") {
-        receita += val;
-
-        if (
-          itemDate.getMonth() === currentMonth &&
-          itemDate.getFullYear() === currentYear
-        ) {
-          receitaMesAtual += val;
-        } else if (
-          (currentMonth === 0 &&
-            itemDate.getMonth() === 11 &&
-            itemDate.getFullYear() === currentYear - 1) ||
-          (itemDate.getMonth() === currentMonth - 1 &&
-            itemDate.getFullYear() === currentYear)
-        ) {
-          receitaMesAnterior += val;
-        }
-      }
-      if (f.tipo === "Despesa") {
-        despesa += val;
-
-        const diffTime = itemDate.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        if (f.status === "Atrasado") {
-          contasAtrasadas++;
-        } else if (
-          f.status === "Pendente" &&
-          diffDays >= -1 &&
-          diffDays <= 7
-        ) {
-          contasPendentes++;
-        }
-      }
-    });
-
-    let clientesNegociacao = cData.filter(
-      (c) => c.status === "Em Negociação",
-    ).length;
+    const {
+      receita,
+      despesa,
+      totalClientes,
+      receitaMesAtual,
+      crescimento,
+      contasAtrasadas,
+      contasPendentes,
+      clientesNegociacao,
+    } = computeInsights(Storage.get(KEYS.finances), Storage.get(KEYS.clients));
 
     document.getElementById("kpi-revenue").innerText =
       UI.formatCurrency(receita);
     document.getElementById("kpi-expenses").innerText =
       UI.formatCurrency(despesa);
-    document.getElementById("kpi-clients").innerText = cData.length;
+    document.getElementById("kpi-clients").innerText = totalClientes;
 
     let growthHtml = "";
-    if (receitaMesAnterior > 0) {
-      const varPerc =
-        ((receitaMesAtual - receitaMesAnterior) / receitaMesAnterior) *
-        100;
+    if (crescimento !== null) {
+      const varPerc = crescimento;
       if (varPerc > 0) {
         growthHtml = `<li><span class="badge badge-success">↑ +${varPerc.toFixed(1)}%</span> Crescimento de receita sobre o mês anterior.</li>`;
       } else if (varPerc < 0) {

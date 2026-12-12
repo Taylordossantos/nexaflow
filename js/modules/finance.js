@@ -1,32 +1,33 @@
-import { Storage } from "../core/storage.js";
+import { Storage, KEYS } from "../core/storage.js";
+import {
+  filterTransactions,
+  sortByDateDesc,
+  formatDateBR,
+} from "../domain/finance.js";
 import { UI } from "../core/ui.js";
 import { emitDataChanged } from "../core/events.js";
 
 /* --- MÓDULO FINANCEIRO (CRUD Real) --- */
 export const Finance = {
   populateClientsSelect: function (selectedId = "") {
-    const clients = Storage.get("nexa_clients");
+    const clients = Storage.get(KEYS.clients);
     const select = document.getElementById("trans-cliente");
     let options = '<option value="">Sem vínculo</option>';
     clients.forEach((c) => {
-      options += `<option value="${c.id}" ${c.id == selectedId ? "selected" : ""}>${c.nome}</option>`;
+      options += `<option value="${c.id}" ${String(c.id) === String(selectedId) ? "selected" : ""}>${c.nome}</option>`;
     });
     select.innerHTML = options;
   },
   renderTable: function () {
     UI.showSkeleton("finance-tbody", 7);
     setTimeout(() => {
-      const data = Storage.get("nexa_finances");
-      const clients = Storage.get("nexa_clients");
-      data.sort((a, b) => new Date(b.data) - new Date(a.data));
-
-      const fType = document.getElementById("fin-filter-type").value;
-      const fStatus = document.getElementById("fin-filter-status").value;
-
-      const filtered = data.filter(
-        (d) =>
-          (fType === "Todos" || d.tipo === fType) &&
-          (fStatus === "Todos" || d.status === fStatus),
+      const clients = Storage.get(KEYS.clients);
+      const filtered = filterTransactions(
+        sortByDateDesc(Storage.get(KEYS.finances)),
+        {
+          tipo: document.getElementById("fin-filter-type").value,
+          status: document.getElementById("fin-filter-status").value,
+        },
       );
 
       if (filtered.length === 0) {
@@ -43,7 +44,7 @@ export const Finance = {
 
       const getClientName = (id) => {
         if (!id) return "Sem vínculo";
-        const c = clients.find((c) => c.id == id);
+        const c = clients.find((c) => String(c.id) === String(id));
         return c ? c.nome : "Sem vínculo";
       };
 
@@ -58,7 +59,7 @@ export const Finance = {
               : "badge-warning";
         const tColor =
           item.tipo === "Receita" ? "var(--secondary)" : "var(--danger)";
-        const dStr = item.data.split("-").reverse().join("/");
+        const dStr = formatDateBR(item.data);
 
         tbody.innerHTML += `<tr>
                       <td>${dStr}</td>
@@ -85,7 +86,7 @@ export const Finance = {
     UI.openModal("modal-transacao");
   },
   openEdit: function (id) {
-    const item = Storage.get("nexa_finances").find((i) => i.id == id);
+    const item = Storage.get(KEYS.finances).find((i) => String(i.id) === String(id));
     if (!item) return;
     document.getElementById("trans-id").value = item.id;
     document.getElementById("trans-desc").value = item.desc;
@@ -105,7 +106,7 @@ export const Finance = {
       "Excluir Transação",
       "Tem certeza que deseja apagar este registro? Esta ação atualizará a receita do cliente vinculado.",
       () => {
-        Storage.delete("nexa_finances", id);
+        Storage.delete(KEYS.finances, id);
         UI.showToast("success", "Transação removida com sucesso.");
         this.renderTable();
         emitDataChanged();
@@ -123,10 +124,10 @@ export const Finance = {
 
     setTimeout(() => {
       if (obj.id) {
-        Storage.update("nexa_finances", obj.id, obj);
+        Storage.update(KEYS.finances, obj.id, obj);
         UI.showToast("success", "Transação atualizada!");
       } else {
-        Storage.add("nexa_finances", obj);
+        Storage.add(KEYS.finances, obj);
         UI.showToast("success", "Transação adicionada!");
       }
 
